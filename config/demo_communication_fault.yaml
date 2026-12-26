@@ -1,0 +1,56 @@
+scenario_id: demo_communication_fault
+name: "Scenario C: Communication Failure / Stale Node"
+purpose: "Demonstrate fail-safe handling when Node B stops publishing or messages exceed TTL."
+duration_s: 12.0
+dt_s: 0.5
+road_context:
+  scenario_id: demo_communication_fault
+  available_sight_distance_m: 70.0
+  hazard_zone_start_m: 85.0
+  hazard_zone_end_m: 115.0
+  conflict_point_m: 100.0
+  road_width_m: 4.5
+  road_type: rural_narrow_curve
+  visibility_condition: dusk_reduced
+  friction_coefficient: 0.50
+  reaction_time_s: 1.5
+  extra_safety_margin_m: 5.0
+  low_margin_threshold_m: 10.0
+  advisory_exceedance_threshold_kmh: 5.0
+vehicles:
+  - vehicle_id: veh_a1
+    node_id: node_a
+    class_name: car
+    initial_position_m: 10.0
+    speed_mps: 11.0 # 39.6 km/h -> within advisory speed on Approach A alone
+    direction: 1
+    speed_uncertainty_mps: 1.0
+    vehicle_length_m: 4.5
+  - vehicle_id: veh_b1
+    node_id: node_b
+    class_name: car
+    initial_position_m: 190.0
+    speed_mps: 12.0
+    direction: -1
+    speed_uncertainty_mps: 1.0
+    vehicle_length_m: 4.5
+node_simulation:
+  enabled: true
+  seed: 202
+  min_latency_ms: 50.0
+  max_latency_ms: 150.0
+  packet_loss_prob: 0.05
+  message_ttl_s: 2.0
+  heartbeat_timeout_s: 3.0
+  node_b_disconnect_at_s: 3.0
+  require_node_b: true
+expected_outcomes:
+  - "Initially both nodes communicate normally."
+  - "After t = 3.0 s, Node B disconnects; messages expire beyond TTL and heartbeat times out."
+  - "Risk engine transitions to DATA_UNCERTAIN rather than showing an all-clear."
+limitations:
+  - "Node disconnect and packet loss are software-simulated."
+demo_steps:
+  - "Select Scenario C (Communication Failure)."
+  - "Start replay; observe initial monitoring, then Node B disconnect at t = 3.0 s."
+  - "Verify system transitions to DATA_UNCERTAIN and logs the fault reason."

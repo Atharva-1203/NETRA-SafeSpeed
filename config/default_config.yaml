@@ -1,0 +1,32 @@
+# NETRA-SafeSpeed Default Engineering Assumptions (Illustrative Only)
+# These defaults are NOT official universal road standards.
+
+scenario_id: default_baseline
+name: "Default Baseline Configuration"
+purpose: "Baseline illustrative assumptions for rural two-lane road advisory."
+duration_s: 12.0
+dt_s: 0.5
+road_context:
+  scenario_id: default_baseline
+  available_sight_distance_m: 65.0
+  hazard_zone_start_m: 80.0
+  hazard_zone_end_m: 120.0
+  conflict_point_m: 100.0
+  road_width_m: 5.5
+  road_type: rural_two_lane
+  visibility_condition: daylight_clear
+  friction_coefficient: 0.55
+  reaction_time_s: 1.5
+  extra_safety_margin_m: 5.0
+  low_margin_threshold_m: 10.0
+  advisory_exceedance_threshold_kmh: 5.0
+vehicles: []
+node_simulation:
+  enabled: true
+  seed: 42
+  min_latency_ms: 40.0
+  max_latency_ms: 120.0
+  packet_loss_prob: 0.0
+  message_ttl_s: 2.0
+  heartbeat_timeout_s: 3.0
+  require_node_b: false

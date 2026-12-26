@@ -1,0 +1,16 @@
+# Core application & dashboard
+streamlit>=1.40.0,<2.0.0
+pydantic>=2.9.0,<3.0.0
+PyYAML>=6.0.0,<7.0.0
+numpy>=2.0.0,<3.0.0
+pandas>=2.2.0,<3.0.0
+plotly>=5.24.0,<7.0.0
+
+# Video processing & perception
+opencv-python>=4.10.0
+
+# Testing
+pytest>=8.3.0,<10.0.0
+
+# Optional: ultralytics (YOLOv8) may be installed separately if GPU/CPU weights are desired.
+# The application falls back to OpenCV motion/contour detection if ultralytics is absent.

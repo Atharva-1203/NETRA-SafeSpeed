@@ -1,0 +1,56 @@
+scenario_id: demo_oncoming_conflict
+name: "Scenario B: Two-Vehicle Conflict at Blind Curve"
+purpose: "Demonstrate temporal arrival-window overlap estimation between two opposing vehicles at a shared conflict point."
+duration_s: 12.0
+dt_s: 0.5
+road_context:
+  scenario_id: demo_oncoming_conflict
+  available_sight_distance_m: 55.0
+  hazard_zone_start_m: 85.0
+  hazard_zone_end_m: 115.0
+  conflict_point_m: 100.0
+  road_width_m: 4.5
+  road_type: rural_narrow_curve
+  visibility_condition: daylight_clear
+  friction_coefficient: 0.50
+  reaction_time_s: 1.5
+  extra_safety_margin_m: 5.0
+  low_margin_threshold_m: 10.0
+  advisory_exceedance_threshold_kmh: 5.0
+vehicles:
+  - vehicle_id: veh_a1
+    node_id: node_a
+    class_name: car
+    initial_position_m: 20.0
+    speed_mps: 12.5 # 45 km/h -> reaches 100 m at t = 6.4 s
+    direction: 1
+    speed_uncertainty_mps: 1.2
+    vehicle_length_m: 4.5
+  - vehicle_id: veh_b1
+    node_id: node_b
+    class_name: truck
+    initial_position_m: 185.0
+    speed_mps: 13.0 # 46.8 km/h -> reaches 100 m at t = 6.54 s
+    direction: -1
+    speed_uncertainty_mps: 1.5
+    vehicle_length_m: 7.5
+node_simulation:
+  enabled: true
+  seed: 101
+  min_latency_ms: 40.0
+  max_latency_ms: 110.0
+  packet_loss_prob: 0.0
+  message_ttl_s: 2.0
+  heartbeat_timeout_s: 3.0
+  require_node_b: true
+expected_outcomes:
+  - "Node A and Node B publish opposing approach states."
+  - "Predicted ETA intervals overlap near the 100 m conflict point."
+  - "System raises CONFLICT_RISK (or HIGH_RISK if sight margin is also low)."
+limitations:
+  - "Conflict prediction is a simplified 1D temporal overlap indicator, not a crash probability."
+  - "Node B communication is simulated in software."
+demo_steps:
+  - "Select Scenario B (Two-Vehicle Conflict)."
+  - "Run replay and inspect ETA intervals for Approach A and Approach B."
+  - "Observe CONFLICT_RISK / HIGH_RISK and open Node Simulation tab."

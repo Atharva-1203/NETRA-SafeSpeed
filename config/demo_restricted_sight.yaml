@@ -1,0 +1,43 @@
+scenario_id: demo_restricted_sight
+name: "Scenario A: Restricted Sight Distance / Approach Speed"
+purpose: "Demonstrate physics-informed stopping distance vs. limited available sight distance and model-based advisory speed."
+duration_s: 10.0
+dt_s: 0.5
+road_context:
+  scenario_id: demo_restricted_sight
+  available_sight_distance_m: 45.0
+  hazard_zone_start_m: 80.0
+  hazard_zone_end_m: 120.0
+  conflict_point_m: 100.0
+  road_width_m: 5.5
+  road_type: rural_blind_curve
+  visibility_condition: daylight_clear
+  friction_coefficient: 0.45
+  reaction_time_s: 1.5
+  extra_safety_margin_m: 5.0
+  low_margin_threshold_m: 10.0
+  advisory_exceedance_threshold_kmh: 5.0
+vehicles:
+  - vehicle_id: veh_a1
+    node_id: node_a
+    class_name: car
+    initial_position_m: 10.0
+    speed_mps: 18.0 # 64.8 km/h -> SSD ~ 63.7 m > 45 m sight distance
+    direction: 1
+    speed_uncertainty_mps: 1.0
+    vehicle_length_m: 4.5
+node_simulation:
+  enabled: false
+  seed: 42
+  require_node_b: false
+expected_outcomes:
+  - "Model-based advisory speed is ~47.9 km/h (47.89 km/h) for 45 m sight distance (minus 5 m margin)."
+  - "At 64.8 km/h (18 m/s), stopping distance (~63.7 m) exceeds available sight distance (45 m)."
+  - "Risk engine transitions to HIGH_RISK or SLOW_NOW with explicit explanation."
+limitations:
+  - "Synthetic vehicle speed is a scenario input, not a field-validated radar/camera measurement."
+  - "Assumes level road and constant friction coefficient (0.45)."
+demo_steps:
+  - "Select Scenario A (Restricted Sight Distance)."
+  - "Start replay and observe stopping distance vs. sight distance metrics."
+  - "Open Risk Analysis / Why this alert? to inspect the SSD formula and assumptions."
