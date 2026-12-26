@@ -43,5 +43,5 @@ Or using the batch helper:
 - **Fixture Generation:** `.\.venv\Scripts\python.exe scripts\generate_demo_video.py` -> Generated `assets/demo_video/demo_rural_approach.mp4` (`91 frames, 134368 bytes`)
 - **Compilation Check:** `.\.venv\Scripts\python.exe -m compileall -q src tests app.py` -> Exit code `0`
 - **Test Command:** `.\.venv\Scripts\python.exe -m pytest tests -v`
-- **Result:** `72 passed in 25.36s` (`0 failed`, `0 skipped`, `0 errors`)
+- **Result:** `72 passed in 16.84s` (`0 failed`, `0 skipped`, `0 errors`)
 - **Dashboard Health Check:** `.\.venv\Scripts\python.exe -m streamlit run app.py --server.headless true --server.port 8501` -> `http://localhost:8501/_stcore/health` returned `200 ok`

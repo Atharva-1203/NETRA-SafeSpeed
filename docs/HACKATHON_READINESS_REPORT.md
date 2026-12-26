@@ -9,7 +9,7 @@
 - 6-tab Streamlit dashboard with explicit provenance banners, CSV/JSON export, and Video/Scenario mode separation.
 
 ## 2. What Has Been Tested
-- `.\.venv\Scripts\python.exe -m pytest tests -v`: **72 passed in 25.36s** (`0 failed`, `0 skipped`, `0 errors`).
+- `.\.venv\Scripts\python.exe -m pytest tests -v`: **72 passed in 16.84s** (`0 failed`, `0 skipped`, `0 errors`).
 - `.\.venv\Scripts\python.exe -m compileall -q src tests app.py`: Exit code `0`.
 - End-to-end synthetic video speed accuracy verified within `<= 1.0 m/s` at `5, 10, 12, 16, 20 m/s`.
 - Streamlit dashboard verified live at `http://localhost:8501` (`/_stcore/health` → `200 ok`).
@@ -25,6 +25,6 @@
 ## 5. Submission Readiness & Recommended Final Actions
 **Status:** **Submission-Ready (Software PoC + Docs + Pitch Deck + Diagram).**  
 **Recommended manual actions:**
-1. Visually review [NETRA_SafeSpeed_Hackathon_Pitch.pptx](file:///d:/Projects/NETRA/presentation/NETRA_SafeSpeed_Hackathon_Pitch.pptx) in PowerPoint.
-2. Record a 2-minute backup demo video following [DEMO_SCRIPT_FINAL.md](file:///d:/Projects/NETRA/docs/DEMO_SCRIPT_FINAL.md).
-3. Push the new `presentation/` and `docs/` files to GitHub and submit on the IIT Madras portal before 30 December 2026.
+1. Visually review [NETRA_SafeSpeed_Hackathon_Pitch.pptx](../presentation/NETRA_SafeSpeed_Hackathon_Pitch.pptx) in PowerPoint.
+2. Record a 2-minute backup demo video following [DEMO_SCRIPT_FINAL.md](DEMO_SCRIPT_FINAL.md).
+3. Submit on the IIT Madras portal before 30 December 2026.
