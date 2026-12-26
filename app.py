@@ -287,8 +287,8 @@ def main() -> None:
     active_page = st.session_state.nav_page
     is_video_page = active_page == "Video Perception"
 
-    # Top Header (strictly reflects active context)
-    h1, h2, h3, h4 = st.columns([3.2, 1.2, 1.4, 1.2])
+    # Top Header (strictly reflects active context, never truncated)
+    h1, h2 = st.columns([2.8, 2.2])
     with h1:
         st.markdown("## NETRA-SafeSpeed")
         st.caption(
@@ -296,23 +296,36 @@ def main() -> None:
             "SOFTWARE PROOF OF CONCEPT — NOT FOR REAL-ROAD DEPLOYMENT"
         )
     with h2:
-        st.metric("Active View", "VIDEO" if is_video_page else "SIMULATION")
-    with h3:
+        view_lbl = "VIDEO" if is_video_page else "SIMULATION"
         if is_video_page:
-            if video_err:
-                st.metric("Video Health", "SYSTEM_FAULT")
-            elif active_video_risk is not None:
-                st.metric("Video Health", active_video_risk.state.value)
-            else:
-                st.metric("Video Health", "DATA_UNCERTAIN")
+            health_lbl = (
+                "SYSTEM_FAULT"
+                if video_err
+                else (active_video_risk.state.value if active_video_risk is not None else "DATA_UNCERTAIN")
+            )
+            time_lbl = f"{active_video_risk.timestamp_s:.1f} s" if active_video_risk is not None else "Not Run"
         else:
-            st.metric("Scenario Health", current_risk.state.value)
-    with h4:
-        if is_video_page:
-            t_txt = f"{active_video_risk.timestamp_s:.1f} s" if active_video_risk is not None else "Not Run"
-            st.metric("Video Time", t_txt)
-        else:
-            st.metric("Sim Time", f"{current_step.sim_time_s:.1f} / {edited_cfg.duration_s:.0f} s")
+            health_lbl = current_risk.state.value
+            time_lbl = f"{current_step.sim_time_s:.1f} / {edited_cfg.duration_s:.0f} s"
+        st.markdown(
+            f"""
+            <div style="display: flex; gap: 12px; justify-content: flex-end; flex-wrap: wrap; margin-top: 6px;">
+                <div class="netra-card" style="padding: 8px 12px; margin: 0; min-width: 110px;">
+                    <div style="font-size: 0.72rem; color: #94A3B8; text-transform: uppercase;">Active View</div>
+                    <div style="font-size: 1.05rem; font-weight: 700; color: #2DD4BF;">{view_lbl}</div>
+                </div>
+                <div class="netra-card" style="padding: 8px 12px; margin: 0; min-width: 150px;">
+                    <div style="font-size: 0.72rem; color: #94A3B8; text-transform: uppercase;">System Health</div>
+                    <div style="font-size: 1.05rem; font-weight: 700; color: #E2E8F0;">{health_lbl}</div>
+                </div>
+                <div class="netra-card" style="padding: 8px 12px; margin: 0; min-width: 105px;">
+                    <div style="font-size: 0.72rem; color: #94A3B8; text-transform: uppercase;">{'Video' if is_video_page else 'Sim'} Time</div>
+                    <div style="font-size: 1.05rem; font-weight: 700; color: #E2E8F0;">{time_lbl}</div>
+                </div>
+            </div>
+            """,
+            unsafe_allow_html=True,
+        )
 
     # Programmatic Top Navigation Bar
     selected_nav = st.radio(
@@ -397,7 +410,7 @@ def main() -> None:
                 """,
                 unsafe_allow_html=True,
             )
-            if st.button("Inspect System Architecture", use_container_width=True):
+            if st.button("System Architecture", use_container_width=True):
                 st.session_state.nav_page = "Architecture & Legend"
                 st.rerun()
 
@@ -425,11 +438,11 @@ def main() -> None:
                 st.markdown(f"- **What NETRA calculates:** {meta.get('calculated', '-')}")
                 st.markdown(f"- **What to observe:** {meta.get('observe', '-')}")
 
-        # Replay controls
-        c_key, c_prev, c_next, c_full, c_slider = st.columns([1.5, 0.9, 0.9, 1.4, 3.3])
+        # Replay controls (buttons on clean full row, slider below so nothing truncates)
+        c_key, c_prev, c_next, c_full = st.columns([1.4, 1.0, 1.0, 1.6])
         with c_key:
             key_step = int(meta.get("key_step", 0))
-            if st.button("Jump to Key Moment", type="primary", use_container_width=True):
+            if st.button("Key Moment", type="primary", use_container_width=True):
                 st.session_state.step_idx = min(key_step, len(steps) - 1)
                 st.session_state.event_store.record(
                     steps[st.session_state.step_idx].risk_result, edited_cfg.scenario_id
@@ -447,23 +460,22 @@ def main() -> None:
                 )
                 st.rerun()
         with c_full:
-            if st.button("Run Full Replay & Log", use_container_width=True):
+            if st.button("Full Replay & Log", use_container_width=True):
                 st.session_state.event_store.clear()
                 for s in steps:
                     st.session_state.event_store.record(s.risk_result, edited_cfg.scenario_id)
                 st.session_state.step_idx = len(steps) - 1
                 st.rerun()
-        with c_slider:
-            new_idx = st.slider(
-                "Replay Step",
-                min_value=0,
-                max_value=len(steps) - 1,
-                value=st.session_state.step_idx,
-                label_visibility="collapsed",
-            )
-            if new_idx != st.session_state.step_idx:
-                st.session_state.step_idx = new_idx
-                st.rerun()
+
+        new_idx = st.slider(
+            "Replay Step",
+            min_value=0,
+            max_value=len(steps) - 1,
+            value=st.session_state.step_idx,
+        )
+        if new_idx != st.session_state.step_idx:
+            st.session_state.step_idx = new_idx
+            st.rerun()
 
         col_scene, col_state = st.columns([1.35, 1.0])
         with col_scene:
@@ -525,13 +537,13 @@ def main() -> None:
             "*Camera speed depends on valid calibration and tracking quality; uncalibrated or mismatched video never fabricates km/h.*"
         )
 
-        vc1, vc2, vc3, vc4 = st.columns([2.1, 1.5, 1.3, 0.8])
         src_options = [
             "Synthetic Road Scene (Calibrated Demo)",
             "Bundled Demo Clip (demo_rural_approach.mp4)",
             "Local Video File",
             "Webcam (Finite Capture / Replay)",
         ]
+        vc1, vc2 = st.columns([1.6, 1.4])
         with vc1:
             src_kind = st.selectbox(
                 "1. Video Source",
@@ -549,6 +561,8 @@ def main() -> None:
             )
             st.session_state.video_use_cal = use_cal
             show_ov = st.checkbox("Show Detection Overlays", value=True)
+
+        vc3, vc4 = st.columns([2.2, 0.8])
         with vc3:
             file_path = st.text_input("Local Video Path", value="assets/demo_video/demo_rural_approach.mp4")
         with vc4:

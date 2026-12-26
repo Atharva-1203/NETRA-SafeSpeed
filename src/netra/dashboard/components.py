@@ -139,66 +139,58 @@ def render_provenance_banner(
     )
 
 
+def _metric_tile(label: str, value: str, sub: str = "", accent: str = "#E2E8F0") -> str:
+    sub_html = f'<div style="font-size: 0.75rem; color: #94A3B8; margin-top: 2px;">{sub}</div>' if sub else ""
+    return (
+        f'<div class="netra-card" style="padding: 10px 12px; margin-bottom: 8px; min-height: 78px;">'
+        f'<div style="font-size: 0.74rem; color: #94A3B8; text-transform: uppercase; letter-spacing: 0.04em;">{label}</div>'
+        f'<div style="font-size: 1.18rem; font-weight: 700; color: {accent}; margin-top: 3px; line-height: 1.25;">{value}</div>'
+        f"{sub_html}</div>"
+    )
+
+
 def render_metric_cards(risk: RiskResult, speed_source: str = "Estimated") -> None:
-    """Render metrics clearly grouped into Inputs (Assumed/Estimated) vs Model Outputs."""
+    """Render the key metric cards clearly grouped into Inputs vs Model Outputs without truncation."""
     st.markdown(
         '<div class="netra-section-label">Inputs (Measured / Estimated / Scenario-Assumed)</div>',
         unsafe_allow_html=True,
     )
     i1, i2, i3, i4 = st.columns(4)
-    i1.metric(
-        f"Vehicle Speed ({speed_source})",
-        f"{risk.estimated_speed_kmh:.1f} km/h" if risk.estimated_speed_kmh is not None else "Unavailable",
-        help="Calibrated camera estimate or scenario-assumed speed. Never computed from uncalibrated pixels.",
-    )
-    i2.metric(
-        "Sight Distance (Configured)",
-        f"{risk.available_sight_distance_m:.1f} m",
-        help="Configured available sight distance input for this road scenario.",
-    )
-    i3.metric(
-        "Input Confidence",
-        f"{risk.confidence * 100:.0f}%",
-        help="Composite indicator reflecting calibration quality, tracking quality, motion fit, and node health.",
-    )
-    i4.metric(
-        "Track / Source ID",
-        risk.track_id or "None",
-        help="Active primary road-user track or simulated vehicle identifier.",
-    )
+    spd_txt = f"{risk.estimated_speed_kmh:.1f} km/h" if risk.estimated_speed_kmh is not None else "Unavailable"
+    i1.markdown(_metric_tile(f"Vehicle Speed ({speed_source})", spd_txt, accent="#38BDF8"), unsafe_allow_html=True)
+    i2.markdown(_metric_tile("Sight Distance (Configured)", f"{risk.available_sight_distance_m:.1f} m"), unsafe_allow_html=True)
+    i3.markdown(_metric_tile("Input Confidence", f"{risk.confidence * 100:.0f}%"), unsafe_allow_html=True)
+    i4.markdown(_metric_tile("Track / Source ID", risk.track_id or "None"), unsafe_allow_html=True)
 
     st.markdown(
         '<div class="netra-section-label">Model-Calculated Outputs (Decision-Support Only)</div>',
         unsafe_allow_html=True,
     )
     o1, o2, o3, o4 = st.columns(4)
-    o1.metric(
-        "Model Advisory Speed",
-        f"{risk.advisory_speed_kmh:.1f} km/h" if risk.advisory_speed_kmh is not None else "Unavailable",
-        help="Derived by inverting stopping-distance model. NOT a legal speed limit or guaranteed safe speed.",
-    )
-    o2.metric(
-        "Stopping Distance (Model)",
-        f"{risk.stopping_distance_m:.1f} m" if risk.stopping_distance_m is not None else "Unavailable",
-        help="Estimated reaction + braking distance under configured friction and reaction time.",
-    )
-    o3.metric(
-        "Stopping Margin (Model)",
-        f"{risk.stopping_margin_m:+.1f} m" if risk.stopping_margin_m is not None else "Unavailable",
-        help="Usable sight distance minus estimated stopping distance. Negative means stopping distance exceeds sight.",
-    )
+    adv_txt = f"{risk.advisory_speed_kmh:.1f} km/h" if risk.advisory_speed_kmh is not None else "Unavailable"
+    ssd_txt = f"{risk.stopping_distance_m:.1f} m" if risk.stopping_distance_m is not None else "Unavailable"
+    mrg_txt = f"{risk.stopping_margin_m:+.1f} m" if risk.stopping_margin_m is not None else "Unavailable"
     if risk.vehicle_a_eta_interval_s is not None and risk.vehicle_b_eta_interval_s is not None:
         a0, a1 = risk.vehicle_a_eta_interval_s
         b0, b1 = risk.vehicle_b_eta_interval_s
-        eta_txt = f"A[{a0:.1f}-{a1:.1f}s] B[{b0:.1f}-{b1:.1f}s]"
+        eta_txt = f"A: {a0:.1f}–{a1:.1f}s | B: {b0:.1f}–{b1:.1f}s"
     elif risk.arrival_time_s is not None:
         eta_txt = f"{risk.arrival_time_s:.1f} s"
     else:
         eta_txt = "N/A"
-    o4.metric(
-        f"Conflict ({risk.conflict_probability_or_category or 'N/A'})",
-        eta_txt,
-        help="1D temporal arrival-window intervals toward conflict point (not a crash probability).",
+    o1.markdown(_metric_tile("Model Advisory Speed", adv_txt, "Not a legal limit", accent="#2DD4BF"), unsafe_allow_html=True)
+    o2.markdown(_metric_tile("Stopping Distance (Model)", ssd_txt), unsafe_allow_html=True)
+    o3.markdown(
+        _metric_tile(
+            "Stopping Margin (Model)",
+            mrg_txt,
+            accent="#EF4444" if (risk.stopping_margin_m is not None and risk.stopping_margin_m < 0) else "#E2E8F0",
+        ),
+        unsafe_allow_html=True,
+    )
+    o4.markdown(
+        _metric_tile("Conflict ETA Windows", eta_txt, risk.conflict_probability_or_category or "N/A", accent="#F59E0B"),
+        unsafe_allow_html=True,
     )
 
 
@@ -235,14 +227,14 @@ def render_risk_state_legend() -> None:
                 f"""
                 <div style="border-left: 4px solid {color}; background-color: #131C2B;
                             border-top: 1px solid #243247; border-right: 1px solid #243247;
-                            border-bottom: 1px solid #243247; padding: 10px 12px;
-                            border-radius: 6px; margin-bottom: 10px; min-height: 112px;">
-                    <div style="display: flex; justify-content: space-between; align-items: center;">
-                        <span style="font-weight: 700; color: {color}; font-size: 0.92rem;">{state.value}</span>
-                        <span style="font-size: 0.7rem; font-weight: 700; color: {color};
+                            border-bottom: 1px solid #243247; padding: 12px 14px;
+                            border-radius: 6px; margin-bottom: 10px; min-height: 118px;">
+                    <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 6px;">
+                        <span style="font-weight: 700; color: {color}; font-size: 0.90rem;">{state.value}</span>
+                        <span style="font-size: 0.68rem; font-weight: 700; color: {color}; white-space: nowrap;
                                      border: 1px solid {color}; padding: 1px 6px; border-radius: 3px;">{badge}</span>
                     </div>
-                    <div style="font-size: 0.85rem; color: #CBD5E1; margin-top: 6px; line-height: 1.35;">
+                    <div style="font-size: 0.85rem; color: #CBD5E1; margin-top: 6px; line-height: 1.38;">
                         {desc}
                     </div>
                 </div>
@@ -313,15 +305,19 @@ def build_road_schematic_figure(
             )
 
     fig.update_layout(
-        title=dict(text="Modeled Road Corridor & Stopping-Distance Envelope", font=dict(size=15)),
-        height=265,
-        margin=dict(l=20, r=20, t=42, b=25),
-        xaxis=dict(title="Road Axis Position (metres)", range=[-5, 205]),
+        title=dict(text="Modeled Road Corridor & Stopping Distance", font=dict(size=14, color="#E2E8F0"), x=0.0),
+        height=310,
+        margin=dict(l=20, r=20, t=48, b=88),
+        xaxis=dict(
+            title=dict(text="Road Axis Position (metres)", font=dict(color="#CBD5E1")),
+            tickfont=dict(color="#CBD5E1"),
+            range=[-5, 205],
+        ),
         yaxis=dict(visible=False, range=[-1.0, 1.0]),
         plot_bgcolor="#0F172A",
         paper_bgcolor="#0B111A",
         font=dict(color="#E2E8F0"),
-        legend=dict(orientation="h", yanchor="bottom", y=1.02, x=0.0),
+        legend=dict(orientation="h", yanchor="top", y=-0.38, x=0.0, font=dict(color="#CBD5E1")),
     )
     return fig
 
@@ -333,7 +329,7 @@ def build_ssd_comparison_figure(risk: RiskResult) -> go.Figure:
     fig = go.Figure(
         data=[
             go.Bar(
-                x=["Estimated Stopping Distance", "Available Sight Distance"],
+                x=["Stopping Distance", "Sight Distance"],
                 y=[ssd, sight],
                 marker_color=[
                     "#EF4444" if ssd > sight else "#F59E0B",
@@ -348,10 +344,11 @@ def build_ssd_comparison_figure(risk: RiskResult) -> go.Figure:
         ]
     )
     fig.update_layout(
-        title=dict(text="Stopping Distance vs. Configured Sight Distance (metres)", font=dict(size=15)),
-        height=290,
-        margin=dict(l=20, r=20, t=42, b=20),
-        yaxis_title="Distance (metres)",
+        title=dict(text="Stopping Distance vs. Sight Distance (m)", font=dict(size=14, color="#E2E8F0"), x=0.0),
+        height=285,
+        margin=dict(l=20, r=20, t=48, b=25),
+        xaxis=dict(tickfont=dict(color="#CBD5E1")),
+        yaxis=dict(title=dict(text="Distance (m)", font=dict(color="#CBD5E1")), tickfont=dict(color="#CBD5E1")),
         plot_bgcolor="#0F172A",
         paper_bgcolor="#0B111A",
         font=dict(color="#E2E8F0"),

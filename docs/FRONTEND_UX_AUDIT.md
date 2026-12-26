@@ -25,7 +25,6 @@
 ## 4. Remaining UI Limitations
 - Custom 4-point homography calibration for external cameras remains programmatic (`build_homography_calibration`) rather than a clickable canvas widget.
 - Webcam mode performs finite frame-batch capture/replay rather than continuous real-time streaming.
-- Browser-captured screenshots were not saved to `docs/screenshots/` after the browser subagent was canceled.
 
 ## 5. Final Judge Demo Flow (60–120 Seconds)
 1. Open `http://localhost:8501` → review **Overview** (30-second orientation + Risk State Legend).
